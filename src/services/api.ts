@@ -1,6 +1,12 @@
+import type { Product } from "../types/product";
+
 const BASE_URL = "https://dummyjson.com";
 
-export async function fetchProducts() {
+interface ProductResponse {
+  products: Product[];
+}
+
+export async function fetchProducts(): Promise<Product[]> {
   try {
     const response = await fetch(`${BASE_URL}/products`);
 
@@ -8,8 +14,8 @@ export async function fetchProducts() {
       throw new Error("Failed to fetch products");
     }
 
-    const data = await response.json();
-    return data.products; // important: API returns { products: [...] }
+    const data: ProductResponse = await response.json();
+    return data.products;
   } catch (error) {
     console.error("API Error:", error);
     return [];
