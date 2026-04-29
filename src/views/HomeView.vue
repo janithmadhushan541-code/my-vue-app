@@ -1,35 +1,56 @@
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
-import { fetchProducts } from "../services/api";
-import type { Product } from "../types/product";
-import ProductCard from "../components/ProductCard.vue";
+import { onMounted } from 'vue'
+import ProductCard from '../components/ProductCard.vue'
+import { useProducts } from '../composables/useProducts'
 
-const products = ref<Product[]>([]);
-const loading = ref(true);
+const {
+  loading,
+  error,
+  searchQuery,
+  filteredProducts,
+  loadProducts
+} = useProducts()
 
-onMounted(async () => {
-  products.value = await fetchProducts();
-  loading.value = false;
-});
+onMounted(() => {
+  loadProducts()
+})
 </script>
 
 <template>
   <div>
-    <h2 class="text-2xl font-bold mb-6 text-center">Products</h2>
+    <h2 class="text-2xl font-bold mb-4">Products</h2>
 
-    <div v-if="loading" class="text-center text-gray-500">
-      Loading products...
-    </div>
+    <!-- 🔍 Search Bar -->
+    <input
+      v-model="searchQuery"
+      type="text"
+      placeholder="Search products..."
+      class="w-full p-3 mb-6 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+    />
 
+    <!-- Loading -->
+    <p v-if="loading">Loading...</p>
+
+    <!-- Error -->
+    <p v-else-if="error" class="text-red-500">
+      {{ error }}
+    </p>
+
+    <!-- Products -->
     <div
       v-else
-      class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"
+      class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6"
     >
       <ProductCard
-        v-for="product in products"
+        v-for="product in filteredProducts"
         :key="product.id"
         :product="product"
       />
     </div>
+
+    <!-- No Results -->
+    <p v-if="!loading && filteredProducts.length === 0" class="mt-4 text-gray-500">
+      No products found.
+    </p>
   </div>
 </template>
