@@ -1,29 +1,38 @@
-<script setup lang="ts">
-import type { Product } from "../types/product";
-
-defineProps<{
-  product: Product;
-}>();
-</script>
-
 <template>
-  <div class="bg-white shadow-md rounded-xl p-4 hover:shadow-lg transition">
+  <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow">
+
     <img
-      :src="product.thumbnail"
-      alt="product"
-      class="w-full h-40 object-cover rounded-md mb-3"
+      :src="product.image"
+      class="w-full h-48 object-contain bg-white rounded cursor-pointer"
+      @click="$emit('view-product', product)"
     />
 
-    <h3 class="font-semibold text-lg mb-1">
+    <h2 class="text-sm font-bold mt-2 text-gray-800 dark:text-white">
       {{ product.title }}
-    </h3>
+    </h2>
 
-    <p class="text-gray-500 text-sm mb-2">
-      {{ product.category }}
-    </p>
-
-    <p class="text-blue-600 font-bold text-lg">
+    <p class="text-gray-600 dark:text-gray-300">
       ${{ product.price }}
     </p>
+
+    <button
+      @click="$emit('add-to-cart', product)"
+      class="mt-3 w-full bg-green-500 text-white py-2 rounded"
+    >
+      Add to Cart
+    </button>
+
   </div>
 </template>
+
+<script setup lang="ts">
+defineProps<{
+  product: {
+    id: number
+    title: string
+    price: number
+    image: string
+    description: string
+  }
+}>()
+</script>
